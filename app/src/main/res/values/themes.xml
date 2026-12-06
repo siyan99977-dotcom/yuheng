@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Yuheng" parent="android:Theme.Material.NoActionBar">
+        <!-- 不显示系统壁纸：玉衡用自有背景，跟手机桌面解耦 -->
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowBackground">@drawable/bg_home</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+    </style>
+
+    <!-- 桌面：壁纸透出、无水印 -->
+    <style name="Theme.Yuheng.Home" parent="Theme.Yuheng">
+        <item name="android:windowBackground">@drawable/bg_home</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
+
+    <!-- 设置页：深色实底，不显示壁纸 -->
+    <style name="Theme.Yuheng.Panel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+        <item name="android:statusBarColor">@color/ic_launcher_background</item>
+        <item name="android:navigationBarColor">@color/ic_launcher_background</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+    </style>
+</resources>

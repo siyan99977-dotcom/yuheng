@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 玉衡自有背景：不读系统壁纸，用系列深色 token 做一条竖向渐变 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="#12161F"
+        android:startColor="#0D1017"
+        android:type="linear" />
+</shape>

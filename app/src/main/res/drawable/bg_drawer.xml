@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- 90% 深底，保留一点壁纸透出，接近天枢液态玻璃卡片的手感 -->
+    <solid android:color="#E60D1017" />
+</shape>

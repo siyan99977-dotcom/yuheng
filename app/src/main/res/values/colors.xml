@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与天枢/瑶光共用同一套 token，避免系列内视觉漂移 -->
+    <color name="ic_launcher_background">#0D1017</color>
+    <color name="bg_1">#0D1017</color>
+    <color name="bg_2">#12161F</color>
+    <color name="glass">#0EFFFFFF</color>
+    <color name="glass_strong">#1AFFFFFF</color>
+    <color name="brd">#17FFFFFF</color>
+    <color name="text_primary">#E7ECF3</color>
+    <color name="text_secondary">#8B95A4</color>
+    <color name="text_faint">#5A6474</color>
+    <color name="accent">#4A8CF7</color>
+    <color name="ok">#2FB85C</color>
+    <color name="warn">#E0982A</color>
+    <color name="bad">#E5484D</color>
+</resources>

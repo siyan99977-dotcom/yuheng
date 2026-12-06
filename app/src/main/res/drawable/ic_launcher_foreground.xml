@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 玉衡：北斗第五星，取「权衡」之意，用四芒星 + 轨迹点 -->
+    <path
+        android:fillColor="#6FA8FF"
+        android:fillAlpha="0.35"
+        android:pathData="M54,34 L57.5,50.5 L74,54 L57.5,57.5 L54,74 L50.5,57.5 L34,54 L50.5,50.5 Z" />
+    <path
+        android:fillColor="#E7ECF3"
+        android:pathData="M54,38 L56.6,51.4 L70,54 L56.6,56.6 L54,70 L51.4,56.6 L38,54 L51.4,51.4 Z" />
+    <path
+        android:fillColor="#4A8CF7"
+        android:pathData="M78,30 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <path
+        android:fillColor="#4A8CF7"
+        android:fillAlpha="0.7"
+        android:pathData="M30,74 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>
