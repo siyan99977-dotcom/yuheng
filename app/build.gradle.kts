@@ -21,8 +21,8 @@ android {
         applicationId = "com.siyan.shenyu.yuheng"
         minSdk = 26
         targetSdk = 34
-        versionCode = 32
-        versionName = "0.3.2"
+        versionCode = 40
+        versionName = "0.4.0"
     }
 
     signingConfigs {

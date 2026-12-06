@@ -66,6 +66,21 @@ class Prefs(context: Context) {
         hidden = emptySet()
     }
 
+    /** 首次引导是否走完 */
+    var onboardingDone: Boolean
+        get() = sp.getBoolean(KEY_ONBOARDING, false)
+        set(v) = sp.edit().putBoolean(KEY_ONBOARDING, v).apply()
+
+    /** 列表图标尺寸（dp） */
+    var listIconSize: Int
+        get() = sp.getInt(KEY_LIST_ICON, 38).coerceIn(28, 52)
+        set(v) = sp.edit().putInt(KEY_LIST_ICON, v.coerceIn(28, 52)).apply()
+
+    /** 是否显示未读徽标 */
+    var showBadges: Boolean
+        get() = sp.getBoolean(KEY_BADGES, true)
+        set(v) = sp.edit().putBoolean(KEY_BADGES, v).apply()
+
     /** 是否已经主动询问过通知使用权（只问一次，之后走横幅入口） */
     var askedNotificationAccess: Boolean
         get() = sp.getBoolean(KEY_ASKED_NOTIF, false)
@@ -97,6 +112,9 @@ class Prefs(context: Context) {
         private const val KEY_FAVORITES = "favorites"
         private const val KEY_HIDDEN = "hidden"
         private const val KEY_ASKED_NOTIF = "asked_notification_access"
+        private const val KEY_ONBOARDING = "onboarding_done"
+        private const val KEY_LIST_ICON = "list_icon_size"
+        private const val KEY_BADGES = "show_badges"
         const val SEP = "\n"
     }
 }

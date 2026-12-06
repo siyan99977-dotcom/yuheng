@@ -1,5 +1,18 @@
 # 更新记录
 
+## 0.4.0 — 圆角 / 液态玻璃 / 首次引导
+- **全部圆角化**：设置页原来是代码里的 `setBackgroundColor` 色块（所以是直角），改成一整套圆角玻璃卡片
+  - 卡片 20dp、按钮与胶囊 22dp、弹层 20dp、搜索框 14dp
+- **液态玻璃**：`bg_glass_card` / `bg_glass_pill` = 半透明白 + 顶部高光渐变 + 1dp 描边
+- **真高斯模糊**：弹层 / 搜索打开时，对背后的列表与收藏行施加 `RenderEffect.createBlurEffect(16f)`（API 31+）；对话框额外请求窗口 `blur-behind`。低版本或 ROM 禁用时静默降级为半透明
+- **首次安装引导**（`OnboardingActivity`，3 步）：
+  1. 说明边界（不联网、不读壁纸、只读应用清单）
+  2. 通知使用权（只统计条数）
+  3. 设为默认桌面（`RoleManager.ROLE_HOME`，即桌面管理器）
+  走完才写 `onboarding_done`；中途返回可回退一步
+- 设置页重做：图标大小（28–52dp）、未读徽标开关、显示系统应用、恢复隐藏、重新运行引导
+- 通知权限询问从 `AlertDialog` 换成玻璃弹层，与整体一致
+
 ## 0.3.2 — 与系统壁纸解耦
 - `windowShowWallpaper` 关掉，窗口背景改为自有渐变（`#0D1017 → #12161F`，系列 token）
 - 不再显示、也不读取手机壁纸；代码里没有任何 `WallpaperManager` 调用

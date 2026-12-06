@@ -1,7 +1,6 @@
 package com.siyan.shenyu.yuheng.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -117,6 +116,10 @@ class HomeActivity : Activity() {
         setupMenus()
         setupPermission()
 
+        if (!prefs.onboardingDone) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
+
         load()
         dateRunnable.run()
     }
@@ -160,7 +163,7 @@ class HomeActivity : Activity() {
     private fun setupRecycler() {
         adapter = AppRowAdapter(
             activity = this,
-            iconPx = dp(38),
+            iconPx = dp(prefs.listIconSize),
             onClick = { launchApp(it) },
             onLongClick = { showAppMenu(it) },
         )
@@ -174,7 +177,7 @@ class HomeActivity : Activity() {
 
         searchAdapter = AppRowAdapter(
             activity = this,
-            iconPx = dp(38),
+            iconPx = dp(prefs.listIconSize),
             onClick = { launchApp(it) },
             onLongClick = { showAppMenu(it) },
         )
@@ -195,7 +198,9 @@ class HomeActivity : Activity() {
 
     private fun refresh() {
         val hidden = prefs.hidden
-        visible = all.filter { it.key !in hidden }
+        visible = all.filter { it.key !in hidden && (prefs.showSystem || !it.isSystem) }
+        adapter.iconPx = dp(prefs.listIconSize)
+        searchAdapter.iconPx = dp(prefs.listIconSize)
         rows = AppListBuilder.build(visible)
         adapter.submit(rows)
         renderFavorites()
@@ -256,6 +261,7 @@ class HomeActivity : Activity() {
 
     private fun openSearch() {
         searchLayer.visibility = View.VISIBLE
+        setBackdropBlur(true)
         searchLayer.alpha = 0f
         searchLayer.animate().alpha(1f).setDuration(140).start()
         searchInput.setText("")
@@ -267,6 +273,7 @@ class HomeActivity : Activity() {
 
     private fun closeSearch() {
         searchLayer.visibility = View.GONE
+        setBackdropBlur(false)
         val imm = getSystemService(InputMethodManager::class.java)
         imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
     }
@@ -293,12 +300,13 @@ class HomeActivity : Activity() {
         permBanner.setOnClickListener { openNotificationAccessSettings() }
         if (!hasNotificationAccess() && !prefs.askedNotificationAccess) {
             prefs.askedNotificationAccess = true
-            AlertDialog.Builder(this)
-                .setTitle("开启通知使用权")
-                .setMessage("玉衡用它给应用列表显示未读徽标。\n只统计「哪个应用有几条通知」，不读通知正文，不联网、不落盘。")
-                .setPositiveButton("去开启") { _, _ -> openNotificationAccessSettings() }
-                .setNegativeButton("以后再说", null)
-                .show()
+            openPopup(
+                "开启通知使用权？",
+                listOf(
+                    "去开启（只统计条数，不读正文）" to { openNotificationAccessSettings() },
+                    "以后再说" to { },
+                )
+            )
         }
     }
 
@@ -320,6 +328,8 @@ class HomeActivity : Activity() {
     private fun syncPermissionState() {
         permBanner.visibility = if (hasNotificationAccess()) View.GONE else View.VISIBLE
         val badges = BadgeStore.snapshot()
+        adapter.showBadges = prefs.showBadges
+        searchAdapter.showBadges = prefs.showBadges
         adapter.badgeCounts = badges
         searchAdapter.badgeCounts = badges
     }
@@ -333,6 +343,22 @@ class HomeActivity : Activity() {
     }
 
     private fun isPopupOpen() = popupContainer.visibility == View.VISIBLE
+
+    /** 打开覆盖层时把背后内容做真高斯模糊（API 31+，低版本静默跳过） */
+    private fun setBackdropBlur(blur: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        runCatching {
+            val effect = if (blur) {
+                android.graphics.RenderEffect.createBlurEffect(
+                    16f, 16f, android.graphics.Shader.TileMode.CLAMP
+                )
+            } else {
+                null
+            }
+            recycler.setRenderEffect(effect)
+            favScroll.setRenderEffect(effect)
+        }
+    }
 
     private fun openPopup(title: String, items: List<Pair<String, () -> Unit>>) {
         if (items.isEmpty()) return
@@ -351,12 +377,14 @@ class HomeActivity : Activity() {
         popupContainer.visibility = View.VISIBLE
         popupContainer.alpha = 0f
         popupContainer.animate().alpha(1f).setDuration(130).start()
+        setBackdropBlur(true)
     }
 
     private fun closePopup() {
         if (!isPopupOpen()) return
         popupContainer.animate().alpha(0f).setDuration(110).withEndAction {
             popupContainer.visibility = View.GONE
+            setBackdropBlur(false)
         }.start()
     }
 

@@ -60,6 +60,11 @@
         </activity>
 
         <activity
+            android:name=".ui.OnboardingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Yuheng" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:theme="@style/Theme.Yuheng.Panel"
             android:exported="false"

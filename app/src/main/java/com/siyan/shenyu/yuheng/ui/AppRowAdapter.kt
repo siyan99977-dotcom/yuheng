@@ -21,10 +21,17 @@ import kotlinx.coroutines.withContext
 /** RecyclerView 版列表：字母标头 + 应用行，图标后台解码后按 tag 回填。 */
 class AppRowAdapter(
     private val activity: Activity,
-    private val iconPx: Int,
+    var iconPx: Int,
     private val onClick: (AppEntry) -> Unit,
     private val onLongClick: (AppEntry) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    /** 是否显示徽标 */
+    var showBadges: Boolean = true
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
 
     /** 包名 → 未读数，来自通知监听服务 */
     var badgeCounts: Map<String, Int> = emptyMap()
@@ -91,7 +98,7 @@ class AppRowAdapter(
             label.text = entry.label
             val count = badgeCounts[entry.pkg] ?: 0
             badge.text = if (count > 9) "9+" else count.toString()
-            badge.visibility = if (count > 0) View.VISIBLE else View.GONE
+            badge.visibility = if (showBadges && count > 0) View.VISIBLE else View.GONE
             icon.tag = entry.key
             icon.setImageDrawable(null)
             scope.launch {
