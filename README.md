@@ -4,6 +4,7 @@
 
 - 作者：肆厌（siyan）
 - 系列索引：[siyan99977-dotcom/shenyu](https://github.com/siyan99977-dotcom/shenyu)
+- 本仓库：[siyan99977-dotcom/yuheng](https://github.com/siyan99977-dotcom/yuheng)
 - 当前版本：**0.3.0**（Niagara 结构：RecyclerView + 滚动容器 + 弹层）
 - 包名：`com.siyan.shenyu.yuheng`
 - 最低系统：Android 8.0（API 26）｜ targetSdk 34
