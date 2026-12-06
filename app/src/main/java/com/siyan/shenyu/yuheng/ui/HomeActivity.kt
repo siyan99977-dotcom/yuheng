@@ -11,6 +11,7 @@ import android.content.pm.LauncherApps
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -78,6 +79,15 @@ class HomeActivity : Activity() {
     private lateinit var popupHeader: TextView
     private lateinit var popupList: ListView
     private lateinit var elastic: ElasticDragDismissFrameLayout
+    private lateinit var sidePanel: FrameLayout
+    private lateinit var sideScrim: View
+    private lateinit var sideCard: LinearLayout
+    private lateinit var sideSearch: EditText
+    private lateinit var sideList: RecyclerView
+    private lateinit var sideAdapter: AppRowAdapter
+    private var edgeTracking = false
+    private var edgeDownX = 0f
+    private var edgeDownY = 0f
 
     private lateinit var adapter: AppRowAdapter
     private lateinit var searchAdapter: AppRowAdapter
@@ -113,6 +123,7 @@ class HomeActivity : Activity() {
         setupRecycler()
         setupSearch()
         setupPopup()
+        setupSide()
         setupMenus()
         setupPermission()
 
@@ -141,6 +152,11 @@ class HomeActivity : Activity() {
         popupHeader = findViewById(R.id.popup_header)
         popupList = findViewById(R.id.popup_list)
         elastic = findViewById(R.id.elastic_drag_layout)
+        sidePanel = findViewById(R.id.side_panel)
+        sideScrim = findViewById(R.id.side_scrim)
+        sideCard = findViewById(R.id.side_card)
+        sideSearch = findViewById(R.id.side_search)
+        sideList = findViewById(R.id.side_list)
     }
 
     private fun applyWindowStyle() {
@@ -196,12 +212,34 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun refresh() {
+    /** 首屏 = 用户在引导里挑的 1–7 个应用；没挑过则退回全部 */
+    private fun homeList(): List<AppEntry> {
         val hidden = prefs.hidden
-        visible = all.filter { it.key !in hidden && (prefs.showSystem || !it.isSystem) }
+        val pinned = prefs.pinned
+        if (pinned.isEmpty()) {
+            return all.filter { it.key !in hidden && (prefs.showSystem || !it.isSystem) }
+        }
+        val byKey = all.associateBy { it.key }
+        return pinned.mapNotNull { byKey[it] }.filter { it.key !in hidden }
+    }
+
+    /** 侧边栏 = 全部应用（受隐藏/系统应用开关影响） */
+    private fun allVisible(): List<AppEntry> {
+        val hidden = prefs.hidden
+        return all.filter { it.key !in hidden && (prefs.showSystem || !it.isSystem) }
+    }
+
+    private fun refresh() {
+        visible = homeList()
         adapter.iconPx = dp(prefs.listIconSize)
         searchAdapter.iconPx = dp(prefs.listIconSize)
-        rows = AppListBuilder.build(visible)
+        if (this::sideAdapter.isInitialized) sideAdapter.iconPx = dp(prefs.listIconSize)
+        // 首屏只有几个应用时不加字母分组，列表更干净
+        rows = if (visible.size <= Prefs.MAX_PINNED) {
+            visible.map { Row.App(it) }
+        } else {
+            AppListBuilder.build(visible)
+        }
         adapter.submit(rows)
         renderFavorites()
         if (searchLayer.visibility == View.VISIBLE) {
@@ -282,10 +320,11 @@ class HomeActivity : Activity() {
 
     private fun applySearch(query: String) {
         val q = query.trim()
+        val base = allVisible()
         val matched = if (q.isEmpty()) {
-            visible
+            base
         } else {
-            visible.filter {
+            base.filter {
                 it.label.contains(q, ignoreCase = true) || it.pkg.contains(q, ignoreCase = true)
             }
         }
@@ -332,6 +371,89 @@ class HomeActivity : Activity() {
         searchAdapter.showBadges = prefs.showBadges
         adapter.badgeCounts = badges
         searchAdapter.badgeCounts = badges
+    }
+
+    // ---------------------------------------------------------------- 侧边栏
+
+    private fun setupSide() {
+        sideAdapter = AppRowAdapter(
+            activity = this,
+            iconPx = dp(prefs.listIconSize),
+            onClick = {
+                closeSide()
+                launchApp(it)
+            },
+            onLongClick = { showAppMenu(it) },
+        )
+        sideList.layoutManager = LinearLayoutManager(this)
+        sideList.adapter = sideAdapter
+
+        sideScrim.setOnClickListener { closeSide() }
+        sideSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = applySideFilter(s?.toString().orEmpty())
+        })
+    }
+
+    private fun isSideOpen() = sidePanel.visibility == View.VISIBLE
+
+    private fun openSide() {
+        if (isSideOpen()) return
+        sideSearch.setText("")
+        applySideFilter("")
+        sidePanel.visibility = View.VISIBLE
+        setBackdropBlur(true)
+        sideCard.translationX = sideCard.width.toFloat().coerceAtLeast(1f)
+        sideCard.animate().translationX(0f).setDuration(200).start()
+    }
+
+    private fun closeSide() {
+        if (!isSideOpen()) return
+        val imm = getSystemService(InputMethodManager::class.java)
+        imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        sideCard.animate().translationX(sideCard.width.toFloat()).setDuration(170)
+            .withEndAction {
+                sidePanel.visibility = View.GONE
+                sideCard.translationX = 0f
+                setBackdropBlur(false)
+            }.start()
+    }
+
+    private fun applySideFilter(query: String) {
+        val q = query.trim()
+        val base = allVisible()
+        val list = if (q.isEmpty()) base else base.filter {
+            it.label.contains(q, ignoreCase = true) || it.pkg.contains(q, ignoreCase = true)
+        }
+        sideAdapter.submit(AppListBuilder.build(list))
+    }
+
+    /** 从屏幕右边缘往左滑 40dp 拉出侧边栏 */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                edgeTracking = !isSideOpen() && !isPopupOpen() &&
+                    ev.x > window.decorView.width - dp(18)
+                edgeDownX = ev.x
+                edgeDownY = ev.y
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (edgeTracking) {
+                    val dx = edgeDownX - ev.x
+                    val dy = kotlin.math.abs(edgeDownY - ev.y)
+                    if (dx > dp(40) && dx > dy * 1.5f) {
+                        edgeTracking = false
+                        openSide()
+                        return true
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> edgeTracking = false
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     // ---------------------------------------------------------------- 弹层
@@ -421,6 +543,20 @@ class HomeActivity : Activity() {
         if (shortcuts.isNotEmpty()) {
             items.add("快捷方式" to { showShortcutPicker(entry, shortcuts) })
         }
+
+        val inPinned = prefs.pinned.contains(entry.key)
+        items.add((if (inPinned) "从首屏移除" else "放到首屏") to {
+            val set = prefs.pinned.toMutableSet()
+            if (set.contains(entry.key)) {
+                set.remove(entry.key)
+            } else if (set.size >= Prefs.MAX_PINNED) {
+                toast("首屏最多 ${Prefs.MAX_PINNED} 个应用")
+            } else {
+                set.add(entry.key)
+            }
+            prefs.pinned = set
+            refresh()
+        })
 
         val isFavorite = prefs.favorites.contains(entry.key)
         items.add((if (isFavorite) "取消收藏" else "收藏到顶栏") to {
@@ -561,12 +697,17 @@ class HomeActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (isSearchOpen()) closeSearch()
+        if (isSideOpen()) closeSide()
         closePopup()
         (recycler.layoutManager as? LinearLayoutManager)?.scrollToPosition(0)
     }
 
     @Deprecated("Activity#onBackPressed")
     override fun onBackPressed() {
+        if (isSideOpen()) {
+            closeSide()
+            return
+        }
         if (isPopupOpen()) {
             closePopup()
             return

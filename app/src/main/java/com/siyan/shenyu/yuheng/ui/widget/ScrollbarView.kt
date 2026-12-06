@@ -50,6 +50,10 @@ class ScrollbarView @JvmOverloads constructor(
     private val thumbRect = RectF()
     private var dragging = false
     private var thumbVisible = false
+    private val hideThumb = Runnable {
+        thumbVisible = false
+        invalidate()
+    }
 
     var onSectionChanged: ((String) -> Unit)? = null
     var sectionAt: ((Int) -> String?)? = null
@@ -74,13 +78,21 @@ class ScrollbarView @JvmOverloads constructor(
                 val total = rv.adapter?.itemCount ?: 0
                 val visible = (rv.layoutManager as? LinearLayoutManager)
                     ?.findFirstVisibleItemPosition() ?: 0
-                thumbVisible = total > 0
+                if (total == 0) thumbVisible = false else showThumb()
                 computeThumb(rv)
                 sectionAt?.invoke(visible)?.let { onSectionChanged?.invoke(it) }
                 invalidate()
             }
         })
         post { computeThumb(recyclerView); invalidate() }
+    }
+
+    /** 只在下滑/拖动时露一下，静止 1.5 秒后自己消失 */
+    private fun showThumb() {
+        thumbVisible = true
+        invalidate()
+        removeCallbacks(hideThumb)
+        postDelayed(hideThumb, 1500L)
     }
 
     private fun computeThumb(rv: RecyclerView) {

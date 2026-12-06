@@ -168,6 +168,54 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- 侧边栏：从右边缘滑入，放全部应用 + 搜索 -->
+    <FrameLayout
+        android:id="@+id/side_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/side_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#73000000" />
+
+        <LinearLayout
+            android:id="@+id/side_card"
+            android:layout_width="330dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:background="@drawable/bg_drawer"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="64dp"
+            android:paddingBottom="14dp">
+
+            <EditText
+                android:id="@+id/side_search"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_search"
+                android:hint="搜索全部应用"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingHorizontal="14dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/side_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:scrollbars="none" />
+        </LinearLayout>
+    </FrameLayout>
+
     <!-- 弹层：照 popup_dialog.xml（下拉关闭 + 限宽卡片 + 列表） -->
     <FrameLayout
         android:id="@+id/popup_container"

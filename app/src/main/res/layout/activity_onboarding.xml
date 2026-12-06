@@ -50,6 +50,18 @@
                     android:textColor="@color/text_secondary"
                     android:textSize="13.5sp" />
 
+                <ListView
+                    android:id="@+id/ob_app_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_weight="1"
+                    android:divider="@null"
+                    android:dividerHeight="0dp"
+                    android:minHeight="240dp"
+                    android:scrollbars="none"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/ob_dots"
                     android:layout_width="wrap_content"

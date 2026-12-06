@@ -34,11 +34,26 @@ class ScrollbarHandle @JvmOverloads constructor(
     }
     private val rect = RectF()
     private var letter: String = ""
+    private val hide = Runnable {
+        animate().alpha(0f).setDuration(320).start()
+    }
+
+    init {
+        alpha = 0f
+    }
 
     fun setSection(section: String) {
         if (section == letter) return
         letter = section
         invalidate()
+        flash()
+    }
+
+    /** 滚动时露一下，随后自动隐藏 —— 平时不占视线 */
+    fun flash() {
+        animate().alpha(1f).setDuration(120).start()
+        removeCallbacks(hide)
+        postDelayed(hide, 1600L)
     }
 
     override fun onDraw(canvas: Canvas) {

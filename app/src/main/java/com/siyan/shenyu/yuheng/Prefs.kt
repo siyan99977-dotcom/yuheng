@@ -66,6 +66,11 @@ class Prefs(context: Context) {
         hidden = emptySet()
     }
 
+    /** 首屏显示的应用（最多 7 个，存 `包名/Activity`）。空集 = 显示全部应用 */
+    var pinned: Set<String>
+        get() = sp.getStringSet(KEY_PINNED, emptySet()) ?: emptySet()
+        set(v) = sp.edit().putStringSet(KEY_PINNED, v).apply()
+
     /** 首次引导是否走完 */
     var onboardingDone: Boolean
         get() = sp.getBoolean(KEY_ONBOARDING, false)
@@ -115,6 +120,8 @@ class Prefs(context: Context) {
         private const val KEY_ONBOARDING = "onboarding_done"
         private const val KEY_LIST_ICON = "list_icon_size"
         private const val KEY_BADGES = "show_badges"
+        private const val KEY_PINNED = "pinned_apps"
+        const val MAX_PINNED = 7
         const val SEP = "\n"
     }
 }
